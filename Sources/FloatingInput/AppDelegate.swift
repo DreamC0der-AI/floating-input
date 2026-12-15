@@ -288,6 +288,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func show() {
+        ui.willPaste = settings.autoPaste && CaretLocator.isTrusted
         // Nothing to check with until llama.cpp and the model are installed: show the setup steps.
         setup.refresh()
         if !setup.isComplete, !RunMode.isTest { openSettings(); return }
@@ -382,6 +383,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             } else {
                 hide(reactivate: true)
             }
+            pasteIntoPreviousApp()
+        }
+    }
+
+    /// Pastes the clipboard into the app you were typing in by sending it ⌘V.
+    /// Needs Accessibility; without it (or if that app never comes back to the front) Return only copies.
+    private func pasteIntoPreviousApp() {
+        guard settings.autoPaste, CaretLocator.isTrusted, CGPreflightPostEventAccess(), let app = previousApp, !app.isTerminated else { return }
+        Task { @MainActor in
+            // Wait until that app is in front again, so the keystroke goes to its text field.
+            var front = false
+            for _ in 0..<40 {
+                if NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier { front = true; break }
+                try? await Task.sleep(nanoseconds: 25_000_000)
+            }
+            guard front else {
+                AppLog.write("paste: skipped, \(app.localizedName ?? "-") did not come to the front")
+                return
+            }
+            try? await Task.sleep(nanoseconds: 60_000_000) // let its window take focus
+            let source = CGEventSource(stateID: .hidSystemState)
+            // The key that types "v" in the current layout (not always the QWERTY position).
+            let v = CGKeyCode((0..<128).first { Shortcut.keyName($0) == "V" } ?? kVK_ANSI_V)
+            guard let down = CGEvent(keyboardEventSource: source, virtualKey: v, keyDown: true),
+                  let up = CGEvent(keyboardEventSource: source, virtualKey: v, keyDown: false) else { return }
+            // Only ⌘, even if ⌥ is still held from ⌥Return.
+            down.flags = .maskCommand
+            up.flags = .maskCommand
+            down.post(tap: .cghidEventTap)
+            up.post(tap: .cghidEventTap)
+            AppLog.write("paste: sent to \(app.localizedName ?? "-")")
         }
     }
 

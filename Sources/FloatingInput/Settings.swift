@@ -98,6 +98,10 @@ final class SettingsModel: ObservableObject {
         didSet { UserDefaults.standard.set(nearCursor, forKey: "nearCursor") }
     }
     @Published var axTrusted = CaretLocator.isTrusted
+    /// After Return, paste into the app you were typing in (needs Accessibility).
+    @Published var autoPaste: Bool {
+        didSet { UserDefaults.standard.set(autoPaste, forKey: "autoPaste") }
+    }
 
     /// Set by the app: try a new shortcut, return false if macOS refused it.
     var apply: (Shortcut) -> Bool = { _ in true }
@@ -111,6 +115,7 @@ final class SettingsModel: ObservableObject {
         idleMinutes = m > 0 ? m : 5
         openAtLogin = SMAppService.mainApp.status == .enabled
         nearCursor = UserDefaults.standard.object(forKey: "nearCursor") as? Bool ?? true
+        autoPaste = UserDefaults.standard.object(forKey: "autoPaste") as? Bool ?? true
     }
 
     func refresh() {
@@ -211,6 +216,15 @@ struct SettingsView: View {
                         }
                     }
                 }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle("Paste into the app automatically", isOn: $model.autoPaste)
+                Text(model.autoPaste && !model.axTrusted
+                     ? "Needs Accessibility permission. Until then Return only copies, and you paste with ⌘V."
+                     : "After Return, the text is pasted where you were typing. It also stays on the clipboard.")
+                    .font(.callout)
+                    .foregroundStyle(model.autoPaste && !model.axTrusted ? Color.orange : Color.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Picker("Free the model's memory after", selection: $model.idleMinutes) {
                 ForEach([2, 5, 10, 15, 30, 60], id: \.self) { Text("\($0) idle minutes").tag($0) }

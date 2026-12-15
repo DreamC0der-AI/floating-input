@@ -149,8 +149,8 @@ struct ContentView: View {
 
     private var footer: some View {
         HStack(spacing: 14) {
-            Hint(key: "↩", label: "Copy corrected")
-            Hint(key: "⌥↩", label: "Copy as typed")
+            Hint(key: "↩", label: ui.willPaste ? "Paste corrected" : "Copy corrected")
+            Hint(key: "⌥↩", label: ui.willPaste ? "Paste as typed" : "Copy as typed")
             Hint(key: "⇧↩", label: "New line")
             Hint(key: "esc", label: "Close")
             Spacer()
@@ -272,6 +272,8 @@ struct PinHandle: View {
 final class PanelUIState: ObservableObject {
     weak var window: NSWindow?
     @Published var copying = false
+    /// Return pastes into the previous app (auto-paste on and allowed), rather than only copying.
+    @Published var willPaste = false
     /// Shown when Return couldn't finish checking (nothing was copied).
     @Published var notice: String?
     /// True when the box sits above the text cursor: corrections go above the typing area.

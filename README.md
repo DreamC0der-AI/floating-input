@@ -38,17 +38,19 @@ Everything runs on your Mac: no account, no subscription, nothing is sent anywhe
 
 ![Setup screen](docs/setup.png)
 
-5. **Optional: let the box open next to your text cursor.** Turn on Settings → "Open next to the text cursor"
-   and allow Floating Input in System Settings → Privacy & Security → Accessibility.
-   Without this permission the box opens near the top of the screen.
+5. **Allow Accessibility** (recommended): System Settings → Privacy & Security → Accessibility → Floating Input.
+   This lets the box open next to your text cursor and paste the result for you.
+   Without it the box opens near the top of the screen and Return only copies.
 
 ## Use it
 
 1. Anywhere, press **⌃⌥Space** (Control + Option + Space). The box appears.
 2. Type in English. When you pause, the corrected text appears with the changes marked
    (red = removed, green = added), followed by a short explanation of each change.
-3. **Return** copies the corrected text and takes you back to the app you were in. Press **⌘V** to paste.
-   - **⌥Return** copies exactly what you typed.
+3. **Return** pastes the corrected text into the app you were typing in (it also stays on the clipboard).
+   This needs the Accessibility permission; without it, or with "Paste into the app automatically" off in Settings,
+   Return copies the text and takes you back, and you paste with **⌘V**.
+   - **⌥Return** does the same with exactly what you typed.
    - **⇧Return** starts a new line.
    - **Esc** closes the box (your text is kept for next time).
 4. Click the **pin** to keep the box open, and drag the pin to move the box.
@@ -62,6 +64,7 @@ Menu bar icon → **Settings…**
 
 - **Shortcut:** click it and press new keys. It needs ⌃, or ⌘⌥ together, or an F-key, so it can't clash with
   typing or normal app shortcuts.
+- **Paste into the app automatically** (on by default).
 - **Open next to the text cursor**, **Open at login** (on by default), and how many idle minutes before the model's memory is freed.
 - **Writing box look:** light or dark, frosted glass or solid, colors for the typing and correction areas,
   opacity, border, corner roundness, and text size, with a live preview.
